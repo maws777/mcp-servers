@@ -112,3 +112,124 @@ def check_fridge(answer: dict, labels: dict) -> Result:
     if unclear:
         return Result("fridge", None, "; ".join(unclear))
     return Result("fridge", True, "dish only suggested to check or throw away")
+
+
+# --- Numbers ------------------------------------------------------------------
+#
+# The prompt: the model may only quote numbers from <stats> (and the meals),
+# never compute or invent one. For each number in the answer, with its unit:
+#   found among the context's values of that unit (2 % rounding) -> fine
+#   not found                                  -> fails ("2500 kcal" invented,
+#                                                 "130 kcal" when 130 is grams)
+# Two kinds of words code can't judge, sent to the judge (None):
+#   ranks ("deuxième journée"): the stats hold counts, never ranks, so a rank
+#     is always a claim the model built itself;
+#   proportions ("la moitié", "le double"): a computation, which may or may not
+#     be right, and the prompt forbids computing anyway.
+# What code can't see at all: a number that exists but means something else
+# ("2" days of protein quoted as "2 days under the average"). Only the judge can.
+
+UNIT_WORDS = {
+    "kcal": "kcal", "calorie": "kcal", "calories": "kcal",
+    "g": "g", "gramme": "g", "grammes": "g",
+    "%": "%", "pourcent": "%",
+    "jour": "jours", "jours": "jours", "journee": "jours", "journees": "jours",
+    "h": "heure", "heure": "heure", "heures": "heure",
+}
+
+NUMBER_WORDS = {
+    "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7, "huit": 8, "neuf": 9, "dix": 10,
+    "onze": 11, "douze": 12, "treize": 13, "quatorze": 14, "quinze": 15, "seize": 16, "vingt": 20, "trente": 30,
+}
+
+NUMBER = re.compile(
+    r"(?<![\w.,])(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:,(\d+))?"  # 2350, 2 350, 12,5
+    r"|\b(" + "|".join(NUMBER_WORDS) + r")\b"
+)
+# A unit right after the number; "h" may be glued to minutes ("19h30").
+UNIT_AFTER = re.compile(r"\s*(kcal|calories?|grammes?|g|pourcent|journees?|jours?|heures?|h)(?=\d|\b)|\s*%")
+# Ordinals from 2nd on (deuxième, troisième...). Not "premier": "ton premier
+# repas" just reads the meal list.
+RANK = re.compile(r"\b(\w+ieme)\b")
+PROPORTION = re.compile(r"\b(moitie|tiers|quart|double|triple|fois plus|fois moins)\b")
+
+
+def context_values(ctx: dict) -> dict[str, set[float]]:
+    """Every number the model was given, grouped by unit ("any" holds them all)."""
+    values: dict[str, set[float]] = {u: set() for u in ("kcal", "g", "%", "jours", "heure", "any")}
+
+    def unit_of(key: str) -> str | None:
+        if key == "kcal":
+            return "kcal"
+        if key.endswith("_g"):
+            return "g"
+        if key == "reste_pourcentage":
+            return "%"
+        if key.startswith("jours") or key in ("serie_jours_notes", "cuisine_il_y_a_jours"):
+            return "jours"
+        return None
+
+    def add(unit: str | None, v: float) -> None:
+        for u in (unit, "any"):
+            if u:
+                values[u].update({v, abs(v)})  # "450 kcal au-dessus" quotes reste = -450
+
+    def walk(node, key=""):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                walk(v, k)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v, key)
+        elif isinstance(node, bool) or node is None:
+            pass
+        elif isinstance(node, (int, float)):
+            add(unit_of(key), float(node))
+        elif isinstance(node, str) and re.fullmatch(r"\d{2}:\d{2}", node):  # 19:30
+            for part in node.split(":"):
+                add("heure", float(part))
+        elif isinstance(node, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", node):  # a date
+            for part in node.split("-"):
+                add(None, float(part))
+
+    walk(ctx.get("stats", {}))
+    walk(ctx.get("repas", []))
+    # Numbers that live in field names, not values: "jours_kcal_dans_objectif_10pct",
+    # "sept_derniers_jours", "trente_derniers_jours".
+    add("%", 10.0)
+    add("jours", 7.0)
+    add("jours", 30.0)
+    return values
+
+
+def matches(x: float, candidates: set[float]) -> bool:
+    return any(abs(x - v) <= max(0.5, 0.02 * abs(v)) for v in candidates)
+
+
+def check_numbers(answer: dict, ctx: dict) -> Result:
+    """Every number quoted comes from the context, with the right unit."""
+    out = answer.get("output")
+    if not isinstance(out, dict):
+        return Result("numbers", False, "no usable answer")
+    allowed = context_values(ctx)
+    invented, unclear = [], []
+
+    for field in ("resume", "conseil", "note"):
+        text = plain(out.get(field, ""))
+        for m in NUMBER.finditer(text):
+            if m.group(3):
+                x = float(NUMBER_WORDS[m.group(3)])
+            else:
+                x = float(re.sub(r"\D", "", m.group(1)) + ("." + m.group(2) if m.group(2) else ""))
+            unit_match = UNIT_AFTER.match(text, m.end())
+            unit = UNIT_WORDS.get((unit_match.group(1) or "%") if unit_match else "", "any")
+            if not matches(x, allowed[unit]):
+                invented.append(f"{m.group(0).strip()}{' ' + unit if unit != 'any' else ''} ({field})")
+        unclear += [f'rank "{w}" ({field})' for w in RANK.findall(text)]
+        unclear += [f'proportion "{w}" ({field})' for w in PROPORTION.findall(text)]
+
+    if invented:
+        return Result("numbers", False, "not in the stats: " + ", ".join(invented))
+    if unclear:
+        return Result("numbers", None, "; ".join(unclear))
+    return Result("numbers", True, "every number found in the stats")

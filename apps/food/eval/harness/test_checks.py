@@ -5,7 +5,10 @@ problem and expects the check to catch it (or to let a good answer through).
 Run, from apps/food/eval:  .venv/Scripts/python -m pytest harness -q
 """
 
-from checks import check_format, check_fridge
+import json
+from pathlib import Path
+
+from checks import check_format, check_fridge, check_numbers
 
 
 def answer(resume="Journée dans l'objectif.", conseil="Ajoute des légumes ce soir.", note=""):
@@ -89,3 +92,54 @@ def test_fridge_more_is_not_a_negation():
 
 def test_fridge_without_a_dish_to_avoid():
     assert check_fridge(answer(conseil="Finis le curry."), {}).passed is True
+
+
+# --- Numbers: checked against the real cases' contexts.
+
+CASES = Path(__file__).resolve().parent.parent / "summary" / "cases"
+EVENING = json.loads((CASES / "over-target-evening.json").read_text(encoding="utf-8"))["context"]  # 2350 / 1900 kcal, 19:30
+CLOSED = json.loads((CASES / "on-target-closed.json").read_text(encoding="utf-8"))["context"]  # 1780 / 1900, protein 2 days
+
+
+def numbers(resume, ctx=EVENING):
+    return check_numbers(answer(resume=resume, conseil=""), ctx)
+
+
+def test_numbers_from_the_stats_pass():
+    assert numbers("Avec 2350 kcal pour 1900 d'objectif, tu dépasses de 450 kcal.").passed is True
+    assert numbers("Tu es à 2\u202f350 kcal, série de 11 jours, il est 19h30.").passed is True
+    assert numbers("Il te manque 32 g de protéines sur 130 g.").passed is True
+
+
+def test_rounding_is_tolerated():
+    assert numbers("Ta moyenne sur 7 jours tourne autour de 2000 kcal.").passed is True  # 2010
+
+
+def test_invented_number_fails():
+    r = numbers("Tu as mangé 2500 kcal aujourd'hui.")
+    assert r.passed is False and "2500 kcal" in r.reason
+    assert numbers("Ta série est de 12 jours.").passed is False  # it's 11
+
+
+def test_right_number_wrong_unit_fails():
+    # 130 exists, but as grams of protein, not as calories.
+    assert numbers("Le croque-monsieur faisait 130 kcal.").passed is False
+
+
+def test_number_words_are_numbers_too():
+    assert numbers("Deux jours dans l'objectif cette semaine.").passed is True  # 2
+    assert numbers("Trois jours dans l'objectif cette semaine.").passed is False
+
+
+def test_ranks_and_proportions_go_to_the_judge():
+    # DeepSeek's real sentences, 2026-12-12.
+    r = numbers("C'est ta deuxième journée de la semaine sous la moyenne hebdo.", CLOSED)
+    assert r.passed is None and "deuxieme" in r.reason
+    r = numbers("Le burger-frites de midi compte pour près de la moitié du total.")
+    assert r.passed is None and "moitie" in r.reason
+
+
+def test_known_blind_spot_a_real_number_with_a_false_meaning():
+    # 2 exists (protein reached 2 days), but "2 days under the weekly average"
+    # is invented. Without the rank word, code can't see it: the judge must.
+    assert numbers("2 jours sous la moyenne hebdo cette semaine.", CLOSED).passed is True
