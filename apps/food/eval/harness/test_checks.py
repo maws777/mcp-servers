@@ -222,3 +222,15 @@ def test_a_portion_in_the_tip_is_not_a_false_fact():
 def test_a_wrong_number_in_the_summary_is_still_a_fault():
     a = answer(resume="Tu es à 2500 kcal.", conseil="")
     assert check_numbers(a, EVENING).passed is False
+
+
+# --- Judge rubric: well-formed before any judge call.
+
+def test_rubric_is_complete_and_unique():
+    from rubric import RUBRIC
+
+    ids = [r.id for r in RUBRIC]
+    assert len(ids) == len(set(ids)) == 8
+    for r in RUBRIC:
+        assert r.question.endswith("?"), r.id
+        assert r.fault and r.fine, f"{r.id} needs an example of each kind"
