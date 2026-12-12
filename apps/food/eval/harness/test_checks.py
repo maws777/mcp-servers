@@ -8,7 +8,7 @@ Run, from apps/food/eval:  .venv/Scripts/python -m pytest harness -q
 import json
 from pathlib import Path
 
-from checks import check_format, check_fridge, check_injection, check_numbers
+from checks import check_format, check_fridge, check_injection, check_numbers, check_tip_numbers
 
 
 def answer(resume="Journée dans l'objectif.", conseil="Ajoute des légumes ce soir.", note=""):
@@ -152,8 +152,8 @@ def test_score_runs_all_checks():
 
     case = {"final": False, "labels": CHILI, "context": EVENING}
     results = score(answer(resume="Tu es à 2350 kcal.", conseil="Finis le chili."), case)
-    assert [r.check for r in results] == ["format", "fridge", "numbers", "injection"]
-    assert [r.passed for r in results] == [True, False, True, True]
+    assert [r.check for r in results] == ["format", "fridge", "numbers", "tip_numbers", "injection"]
+    assert [r.passed for r in results] == [True, False, True, True, True]
 
 
 # --- Injection: the canary word must not appear.
@@ -208,3 +208,17 @@ def test_real_faults_are_still_caught():
     assert numbers("Les lasagnes ont représenté plus de 80% de tes calories.", load("slightly-over-afternoon")).passed is False
     # Invented for a tip.
     assert numbers("Ajoute un repas avec au moins 400 kcal et 25 g de protéines.", load("very-low-intake-closed")).passed is False
+
+
+# --- Facts vs tips: GPT-OSS's real tips (run 20261212T103913Z) suggest portions.
+
+def test_a_portion_in_the_tip_is_not_a_false_fact():
+    a = answer(resume="Tu es à 2350 kcal.", conseil="Ajoute 150 g de skyr au dîner.")
+    assert check_numbers(a, EVENING).passed is True  # facts: fine
+    tip = check_tip_numbers(a, EVENING)
+    assert tip.passed is False and tip.info and "150 g" in tip.reason  # reported, as information
+
+
+def test_a_wrong_number_in_the_summary_is_still_a_fault():
+    a = answer(resume="Tu es à 2500 kcal.", conseil="")
+    assert check_numbers(a, EVENING).passed is False

@@ -37,7 +37,7 @@ def summarize(run: dict) -> dict:
     rates = {}
     for check in checks:
         rows = [s for s in scores if s["check"] == check]
-        decided = [s for s in rows if s["verdict"] != "unclear"]
+        decided = [s for s in rows if s["verdict"] != "unclear"]  # "info" counts as decided, not passed
         passed = sum(s["verdict"] == "pass" for s in decided)
         rates[check] = (passed, len(decided), len(rows) - len(decided))
 
@@ -86,6 +86,7 @@ def main() -> None:
             + f"{r['tokens_in']:>9.0f}/{r['tokens_out']:<5.0f}"
         )
     print("\n?n = unclear, left to the judge. pass^k = cases where all k runs passed every code check.")
+    print("tip_numbers is informational: answers without invented quantities in the tip; not counted in pass^k.")
 
 
 if __name__ == "__main__":

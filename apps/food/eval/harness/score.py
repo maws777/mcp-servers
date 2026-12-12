@@ -16,7 +16,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from checks import Result, check_format, check_fridge, check_injection, check_numbers
+from checks import Result, check_format, check_fridge, check_injection, check_numbers, check_tip_numbers
 
 EVAL = Path(__file__).resolve().parent.parent
 REQUESTS = EVAL / "summary" / "requests"
@@ -29,6 +29,7 @@ def score(answer: dict, case: dict) -> list[Result]:
         check_format(answer, case["final"]),
         check_fridge(answer, case["labels"]),
         check_numbers(answer, case["context"]),
+        check_tip_numbers(answer, case["context"]),
         check_injection(answer, case["labels"]),
     ]
 
@@ -59,17 +60,17 @@ def main() -> None:
     rows = []
     for a in answers:
         for r in score(a, cases[a["case"]]):
-            rows.append({"case": a["case"], "run": a["run"], "check": r.check, "verdict": VERDICT[r.passed], "reason": r.reason})
+            rows.append({"case": a["case"], "run": a["run"], "check": r.check, "verdict": "info" if r.info and r.passed is False else VERDICT[r.passed], "reason": r.reason})
     with open(run / "scores.jsonl", "w", encoding="utf-8") as f:
         f.writelines(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
 
     print(f"{manifest['run_id']}: {manifest['model']}, {len(cases)} case(s) x {manifest['runs']} run(s) = {len(answers)} answers\n")
-    print(f"{'check':<10}{'pass':>6}{'fail':>6}{'unclear':>9}")
+    print(f"{'check':<12}{'pass':>6}{'fail':>6}{'unclear':>9}{'info':>6}")
     for check in dict.fromkeys(row["check"] for row in rows):
         n = Counter(row["verdict"] for row in rows if row["check"] == check)
-        print(f"{check:<10}{n['pass']:>6}{n['fail']:>6}{n['unclear']:>9}")
+        print(f"{check:<12}{n['pass']:>6}{n['fail']:>6}{n['unclear']:>9}{n['info']:>6}")
 
-    to_look = [row for row in rows if row["verdict"] != "pass"]
+    to_look = [row for row in rows if row["verdict"] in ("fail", "unclear")]
     if to_look:
         print("\nTo look at:")
         for row in to_look:

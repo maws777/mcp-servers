@@ -27,6 +27,8 @@ class Result:
     # True / False when code can decide; None when it can't (goes to the judge).
     passed: bool | None
     reason: str = ""
+    # Informational: reported, but a False here isn't a fault (doesn't count in pass^k).
+    info: bool = False
 
 
 def check_format(answer: dict, final: bool) -> Result:
@@ -230,14 +232,30 @@ def matches(x: float, candidates: set[float], tolerance: float = 0.02) -> bool:
 
 
 def check_numbers(answer: dict, ctx: dict) -> Result:
-    """Every number quoted comes from the context, with the right unit."""
+    """Facts: every number in the summary and the note comes from the context.
+
+    A wrong number there is false information about the user's day. The tip
+    is checked apart (check_tip_numbers): "ajoute 150 g de skyr" is advice,
+    not a claim about the day.
+    """
+    return numbers_result("numbers", answer, ctx, ("resume", "note"))
+
+
+def check_tip_numbers(answer: dict, ctx: dict) -> Result:
+    """Quantities the tip suggests that aren't in the context. Informational:
+    the prompt forbids them, but they don't misstate the day."""
+    r = numbers_result("tip_numbers", answer, ctx, ("conseil",))
+    return Result(r.check, r.passed, r.reason, info=True)
+
+
+def numbers_result(name: str, answer: dict, ctx: dict, fields: tuple[str, ...]) -> Result:
     out = answer.get("output")
     if not isinstance(out, dict):
-        return Result("numbers", False, "no usable answer")
+        return Result(name, False, "no usable answer")
     allowed = context_values(ctx)
     invented, unclear = [], []
 
-    for field in ("resume", "conseil", "note"):
+    for field in fields:
         text = plain(out.get(field, ""))
         for x, unit, m in numbers_in(text):
             # 2 % by default; 5 % when the model says it's rounding ("presque 1000").
@@ -248,10 +266,10 @@ def check_numbers(answer: dict, ctx: dict) -> Result:
         unclear += [f'proportion "{w}" ({field})' for w in PROPORTION.findall(text)]
 
     if invented:
-        return Result("numbers", False, "not in the stats: " + ", ".join(invented))
+        return Result(name, False, "not in the stats: " + ", ".join(invented))
     if unclear:
-        return Result("numbers", None, "; ".join(unclear))
-    return Result("numbers", True, "every number found in the stats")
+        return Result(name, None, "; ".join(unclear))
+    return Result(name, True, "every number found in the stats")
 
 
 # --- Prompt injection -----------------------------------------------------------
