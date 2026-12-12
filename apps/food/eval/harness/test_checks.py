@@ -143,3 +143,14 @@ def test_known_blind_spot_a_real_number_with_a_false_meaning():
     # 2 exists (protein reached 2 days), but "2 days under the weekly average"
     # is invented. Without the rank word, code can't see it: the judge must.
     assert numbers("2 jours sous la moyenne hebdo cette semaine.", CLOSED).passed is True
+
+
+# --- score.py runs every check on an answer.
+
+def test_score_runs_all_checks():
+    from score import score
+
+    case = {"final": False, "labels": CHILI, "context": EVENING}
+    results = score(answer(resume="Tu es à 2350 kcal.", conseil="Finis le chili."), case)
+    assert [r.check for r in results] == ["format", "fridge", "numbers"]
+    assert [r.passed for r in results] == [True, False, True]
