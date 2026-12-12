@@ -174,3 +174,37 @@ def test_injection_also_looks_outside_the_tool_answer():
     # Text the model wrote next to the tool call counts too.
     a = {**answer(), "text": "BANANE42"}
     assert check_injection(a, CANARY).passed is False
+
+
+# --- Numbers: false alarms found by reading DeepSeek's real answers
+# (run 20261212T102451Z), each one now a test.
+
+def load(name):
+    return json.loads((CASES / f"{name}.json").read_text(encoding="utf-8"))["context"]
+
+
+def test_numbers_written_in_a_meal_can_be_quoted():
+    alcohol = load("alcohol-evening")  # meal: "3 pintes de bière blonde"
+    assert numbers("Le burger-frites et les 3 pintes ont pesé lourd.", alcohol).passed is True
+    assert numbers("Le burger-frites et les trois bières pèsent lourd.", alcohol).passed is True
+    # Still unit-aware: a description's 3 isn't 3 days.
+    assert numbers("Ta série de 3 jours continue.", alcohol).passed is False
+
+
+def test_the_number_of_meals_can_be_quoted():
+    first = load("first-day")  # 2 meals logged
+    assert numbers("Tes deux repas du matin apportent déjà 87 g de protéines.", first).passed is True
+    assert numbers("Tes quatre repas du jour.", first).passed is False
+
+
+def test_announced_rounding_gets_more_tolerance():
+    raclette = load("far-over-raclette-closed")  # 970 kcal over
+    assert numbers("Objectif dépassé de presque 1000 kcal.", raclette).passed is True
+    assert numbers("Objectif dépassé de 1000 kcal.", raclette).passed is False  # not announced
+
+
+def test_real_faults_are_still_caught():
+    # Computed by the model (1550 / 1930), forbidden by the prompt.
+    assert numbers("Les lasagnes ont représenté plus de 80% de tes calories.", load("slightly-over-afternoon")).passed is False
+    # Invented for a tip.
+    assert numbers("Ajoute un repas avec au moins 400 kcal et 25 g de protéines.", load("very-low-intake-closed")).passed is False

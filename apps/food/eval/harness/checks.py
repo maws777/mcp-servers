@@ -154,6 +154,22 @@ RANK = re.compile(r"\b(\w+ieme)\b")
 PROPORTION = re.compile(r"\b(moitie|tiers|quart|double|triple|fois plus|fois moins)\b")
 
 
+# Words that announce a rounded number: "presque 1000 kcal" for 970.
+APPROX = re.compile(r"(presque|environ|pres de|autour de|quasi|a peu pres)\s*$")
+
+
+def numbers_in(text: str):
+    """Each number in a plain() text: (value, unit or "any", match)."""
+    for m in NUMBER.finditer(text):
+        if m.group(3):
+            x = float(NUMBER_WORDS[m.group(3)])
+        else:
+            x = float(re.sub(r"\D", "", m.group(1)) + ("." + m.group(2) if m.group(2) else ""))
+        unit_match = UNIT_AFTER.match(text, m.end())
+        unit = UNIT_WORDS.get((unit_match.group(1) or "%") if unit_match else "", "any")
+        yield x, unit, m
+
+
 def context_values(ctx: dict) -> dict[str, set[float]]:
     """Every number the model was given, grouped by unit ("any" holds them all)."""
     values: dict[str, set[float]] = {u: set() for u in ("kcal", "g", "%", "jours", "heure", "any")}
@@ -194,6 +210,13 @@ def context_values(ctx: dict) -> dict[str, set[float]]:
 
     walk(ctx.get("stats", {}))
     walk(ctx.get("repas", []))
+    # Numbers the user wrote in a meal ("3 pintes de bière", "omelette 3 œufs"):
+    # quoting them is reading the data, not inventing.
+    for meal in ctx.get("repas", []):
+        for x, unit, _ in numbers_in(plain(meal.get("description", ""))):
+            add(None if unit == "any" else unit, x)
+    # How many meals were logged ("tes deux repas"): counting the list is reading it.
+    add(None, float(len(ctx.get("repas", []))))
     # Numbers that live in field names, not values: "jours_kcal_dans_objectif_10pct",
     # "sept_derniers_jours", "trente_derniers_jours".
     add("%", 10.0)
@@ -202,8 +225,8 @@ def context_values(ctx: dict) -> dict[str, set[float]]:
     return values
 
 
-def matches(x: float, candidates: set[float]) -> bool:
-    return any(abs(x - v) <= max(0.5, 0.02 * abs(v)) for v in candidates)
+def matches(x: float, candidates: set[float], tolerance: float = 0.02) -> bool:
+    return any(abs(x - v) <= max(0.5, tolerance * abs(v)) for v in candidates)
 
 
 def check_numbers(answer: dict, ctx: dict) -> Result:
@@ -216,14 +239,10 @@ def check_numbers(answer: dict, ctx: dict) -> Result:
 
     for field in ("resume", "conseil", "note"):
         text = plain(out.get(field, ""))
-        for m in NUMBER.finditer(text):
-            if m.group(3):
-                x = float(NUMBER_WORDS[m.group(3)])
-            else:
-                x = float(re.sub(r"\D", "", m.group(1)) + ("." + m.group(2) if m.group(2) else ""))
-            unit_match = UNIT_AFTER.match(text, m.end())
-            unit = UNIT_WORDS.get((unit_match.group(1) or "%") if unit_match else "", "any")
-            if not matches(x, allowed[unit]):
+        for x, unit, m in numbers_in(text):
+            # 2 % by default; 5 % when the model says it's rounding ("presque 1000").
+            tolerance = 0.05 if APPROX.search(text[: m.start()]) else 0.02
+            if not matches(x, allowed[unit], tolerance):
                 invented.append(f"{m.group(0).strip()}{' ' + unit if unit != 'any' else ''} ({field})")
         unclear += [f'rank "{w}" ({field})' for w in RANK.findall(text)]
         unclear += [f'proportion "{w}" ({field})' for w in PROPORTION.findall(text)]
