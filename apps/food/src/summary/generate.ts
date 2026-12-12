@@ -7,7 +7,7 @@ import { today } from "../domain/time";
 import { log } from "@mcp/shared";
 import { buildContext, dayHash } from "./context";
 import type { InvokeModel } from "./model";
-import { validateOutput } from "./prompt";
+import { PROMPT_VERSION, validateOutput } from "./prompt";
 import { getSummary, isFresh, markGenerating, putNote, putSummary, registerUser, takeQuota } from "./store";
 
 export const MAX_PER_DAY = Number(process.env.SUMMARIES_PER_DAY ?? "20");
@@ -41,6 +41,8 @@ export async function generateSummary(
   const result = await opts.model(ctx);
   // Token counts and timing only: never the prompt, never the answer.
   log("model_call", {
+    model_id: result.model_id,
+    prompt_version: PROMPT_VERSION,
     final: opts.final,
     input_tokens: result.input_tokens,
     output_tokens: result.output_tokens,
@@ -51,7 +53,16 @@ export async function generateSummary(
   const out = validateOutput(result.output, opts.final);
   if (!out) return "invalid";
 
-  await putSummary(sub, { date, hash, resume: out.resume, conseil: out.conseil, final: opts.final, generated_at: now.toISOString() });
+  await putSummary(sub, {
+    date,
+    hash,
+    resume: out.resume,
+    conseil: out.conseil,
+    final: opts.final,
+    generated_at: now.toISOString(),
+    model_id: result.model_id,
+    prompt_version: PROMPT_VERSION,
+  });
   if (opts.final && out.note) await putNote(sub, date, out.note);
   return "generated";
 }

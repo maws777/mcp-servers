@@ -7,8 +7,9 @@
 // output must fit a schema and lengths checked again here; and it's rendered
 // as plain text, only to the same user.
 
+import { createHash } from "node:crypto";
 import { z } from "zod";
-import type { SummaryContext } from "./context";
+import type { SummaryContext } from "./schema";
 
 // The prompt asks for less (400 / 200 / 120); models overshoot a little.
 export const LIMITS = { resume: 450, conseil: 250, note: 120 } as const;
@@ -50,6 +51,78 @@ export function userMessage(ctx: SummaryContext): string {
     `<notes_precedentes>\n${block(ctx.notes_precedentes)}\n</notes_precedentes>`,
   ].join("\n\n");
 }
+
+// --- The request -----------------------------------------------------------
+
+/**
+ * Structured output: one tool, `write_summary`, whose input schema is the
+ * answer, and toolChoice forcing it. The tool is never executed; it only
+ * makes the model return JSON in that shape instead of free text.
+ */
+export const TOOL_NAME = "write_summary";
+
+const outputJsonSchema = {
+  type: "object",
+  properties: {
+    resume: { type: "string", description: "2 ou 3 phrases sur la journée." },
+    conseil: { type: "string", description: "Un seul conseil concret." },
+    note: { type: "string", description: "Journée terminée : une ligne pour toi-même. Sinon, chaîne vide." },
+  },
+  required: ["resume", "conseil", "note"],
+  additionalProperties: false,
+};
+
+// No temperature: each model runs with its provider's default. The eval
+// measures how much that costs in reproducibility.
+const INFERENCE = { maxTokens: 800 };
+
+/**
+ * The Converse request for one context, everything except the model ID.
+ * Production (model.ts) sends it; the eval export writes it to a file and
+ * the Python harness sends the same bytes to each candidate model, so the
+ * eval can't drift from what production really asks.
+ */
+export function buildRequest(ctx: SummaryContext) {
+  return {
+    system: [{ text: SYSTEM_PROMPT }],
+    messages: [{ role: "user" as const, content: [{ text: userMessage(ctx) }] }],
+    inferenceConfig: INFERENCE,
+    toolConfig: {
+      tools: [{ toolSpec: { name: TOOL_NAME, description: "Écrit le mot du jour.", inputSchema: { json: outputJsonSchema } } }],
+      toolChoice: { tool: { name: TOOL_NAME } },
+    },
+  };
+}
+
+/** A fixed, minimal day: only used to fingerprint the request's shape. */
+const PROBE: SummaryContext = {
+  stats: {
+    date: "2000-01-01",
+    heure_locale: null,
+    journee_terminee: true,
+    total_du_jour: { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, fiber_g: 0, alcohol_g: 0 },
+    objectifs: null,
+    reste_pour_objectif: null,
+    sept_derniers_jours: { jours_notes: 0, jours_complets: 0, moyenne_par_jour_note: null, jours_kcal_dans_objectif_10pct: null, jours_proteines_atteintes: null },
+    trente_derniers_jours: { jours_notes: 0, jours_complets: 0, moyenne_par_jour_note: null, jours_kcal_dans_objectif_10pct: null, jours_proteines_atteintes: null },
+    serie_jours_notes: 0,
+    frigo: [],
+  },
+  repas: [],
+  notes_precedentes: [],
+};
+
+/**
+ * Which prompt produced a summary: a hash of the whole request built from a
+ * fixed day, so it changes with the system prompt, the output schema, the
+ * way the data blocks are written or the inference settings, and with
+ * nothing else. Computed rather than a number kept by hand (which someone
+ * forgets to bump), and from the request rather than from the source code
+ * (the Lambda is minified, the eval isn't: same prompt, different source).
+ */
+export const PROMPT_VERSION = createHash("sha256").update(JSON.stringify(buildRequest(PROBE))).digest("hex").slice(0, 12);
+
+// --- The answer ------------------------------------------------------------
 
 export const OutputSchema = z.object({
   resume: z.string(),

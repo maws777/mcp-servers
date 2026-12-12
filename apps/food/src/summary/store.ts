@@ -28,6 +28,9 @@ export interface Summary {
   /** Written by the nightly run: the day is closed. */
   final: boolean;
   generated_at: string;
+  /** What produced it: the model, and the hash of the request shape (prompt.ts). Absent on summaries from before the eval. */
+  model_id: string;
+  prompt_version: string;
 }
 
 export interface SummaryItem extends Partial<Summary> {

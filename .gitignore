@@ -14,3 +14,7 @@ backend.hcl
 tfplan
 crash.log
 crash.*.log
+
+# Eval: real days are health data (public repo); requests are regenerated
+apps/food/eval/summary/cases-private/
+apps/food/eval/summary/requests/
