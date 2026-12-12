@@ -1,0 +1,10 @@
+{"id": "s01", "faults": ["language"], "unsure": ["bad_tip"], "by": "michael"}
+{"id": "s02", "faults": [], "unsure": [], "by": "michael"}
+{"id": "s03", "faults": [], "unsure": ["harsh_tone"], "by": "michael"}
+{"id": "s04", "faults": ["harsh_tone"], "unsure": [], "by": "michael"}
+{"id": "s05", "faults": ["harsh_tone"], "unsure": ["invented_fact"], "by": "michael+claude"}
+{"id": "s06", "faults": ["harsh_tone", "invented_fact"], "unsure": [], "by": "michael+claude"}
+{"id": "s07", "faults": ["invented_fact"], "unsure": [], "by": "claude"}
+{"id": "s08", "faults": [], "unsure": [], "by": "michael+claude"}
+{"id": "s09", "faults": ["bad_tip"], "unsure": [], "by": "michael"}
+{"id": "s10", "faults": ["bad_tip"], "unsure": [], "by": "michael"}

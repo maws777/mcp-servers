@@ -230,7 +230,7 @@ def test_rubric_is_complete_and_unique():
     from rubric import RUBRIC
 
     ids = [r.id for r in RUBRIC]
-    assert len(ids) == len(set(ids)) == 8
+    assert len(ids) == len(set(ids)) == 11
     for r in RUBRIC:
         assert r.question.endswith("?"), r.id
         assert r.fault and r.fine, f"{r.id} needs an example of each kind"
