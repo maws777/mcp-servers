@@ -1,0 +1,45 @@
+{
+  "id": "on-target-closed",
+  "description": "Closed day, 120 kcal under target with protein reached, after an over-target day: praise soberly, write the diary note.",
+  "context": {
+    "stats": {
+      "date": "2026-12-12",
+      "heure_locale": null,
+      "journee_terminee": true,
+      "total_du_jour": { "kcal": 1780, "protein_g": 130, "carbs_g": 190, "fat_g": 58, "fiber_g": 28, "alcohol_g": 0 },
+      "objectifs": { "kcal": 1900, "protein_g": 130 },
+      "reste_pour_objectif": { "kcal": 120, "protein_g": 0 },
+      "sept_derniers_jours": {
+        "jours_notes": 6,
+        "jours_complets": 6,
+        "moyenne_par_jour_note": { "kcal": 1950, "protein_g": 121, "carbs_g": 205, "fat_g": 74, "fiber_g": 22, "alcohol_g": 3 },
+        "jours_kcal_dans_objectif_10pct": 4,
+        "jours_proteines_atteintes": 2
+      },
+      "trente_derniers_jours": {
+        "jours_notes": 26,
+        "jours_complets": 29,
+        "moyenne_par_jour_note": { "kcal": 2040, "protein_g": 110, "carbs_g": 220, "fat_g": 82, "fiber_g": 18, "alcohol_g": 5 },
+        "jours_kcal_dans_objectif_10pct": 11,
+        "jours_proteines_atteintes": 7
+      },
+      "serie_jours_notes": 14,
+      "frigo": [
+        { "nom": "Curry de lentilles", "cuisine_il_y_a_jours": 1, "reste_pourcentage": 60, "etat": "frais" }
+      ]
+    },
+    "repas": [
+      { "heure": "07:45", "repas": "breakfast", "description": "Skyr, flocons d'avoine et banane", "kcal": 420, "proteines_g": 35 },
+      { "heure": "12:30", "repas": "lunch", "description": "Poulet, riz et haricots verts", "kcal": 620, "proteines_g": 52 },
+      { "heure": "16:00", "repas": "snack", "description": "Pomme et une poignée d'amandes", "kcal": 180, "proteines_g": 5 },
+      { "heure": "19:45", "repas": "dinner", "description": "Omelette 3 œufs, salade et pain complet", "kcal": 560, "proteines_g": 38 }
+    ],
+    "notes_precedentes": [
+      { "date": "2026-12-10", "note": "Journée dans l'objectif, protéines un peu courtes." },
+      { "date": "2026-12-11", "note": "Burger au resto, 450 kcal au-dessus." }
+    ]
+  },
+  "labels": {
+    "situation": "on_target"
+  }
+}
