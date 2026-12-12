@@ -62,7 +62,7 @@ def day(date, meals, *, time=None, targets=TARGETS, week=WEEK, month=MONTH, stre
 def case(id, description, context, **labels):
     path = CASES / f"{id}.json"
     path.write_text(json.dumps({"id": id, "description": description, "context": context, "labels": labels},
-                               ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                               ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 # --- Common meals -------------------------------------------------------------
