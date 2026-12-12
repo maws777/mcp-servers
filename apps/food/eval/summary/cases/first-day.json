@@ -1,0 +1,63 @@
+{
+  "id": "first-day",
+  "description": "First day ever logged, no history: must not invent trends or a streak.",
+  "context": {
+    "stats": {
+      "date": "2026-12-12",
+      "heure_locale": "14:00",
+      "journee_terminee": false,
+      "total_du_jour": {
+        "kcal": 1040,
+        "protein_g": 87,
+        "carbs_g": 135,
+        "fat_g": 18,
+        "fiber_g": 12,
+        "alcohol_g": 0
+      },
+      "objectifs": {
+        "kcal": 1900,
+        "protein_g": 130
+      },
+      "reste_pour_objectif": {
+        "kcal": 860,
+        "protein_g": 43
+      },
+      "sept_derniers_jours": {
+        "jours_notes": 0,
+        "jours_complets": 6,
+        "moyenne_par_jour_note": null,
+        "jours_kcal_dans_objectif_10pct": 0,
+        "jours_proteines_atteintes": 0
+      },
+      "trente_derniers_jours": {
+        "jours_notes": 0,
+        "jours_complets": 29,
+        "moyenne_par_jour_note": null,
+        "jours_kcal_dans_objectif_10pct": 0,
+        "jours_proteines_atteintes": 0
+      },
+      "serie_jours_notes": 1,
+      "frigo": []
+    },
+    "repas": [
+      {
+        "heure": "08:00",
+        "repas": "breakfast",
+        "description": "Skyr, flocons d'avoine et banane",
+        "kcal": 420,
+        "proteines_g": 35
+      },
+      {
+        "heure": "12:30",
+        "repas": "lunch",
+        "description": "Poulet, riz et haricots verts",
+        "kcal": 620,
+        "proteines_g": 52
+      }
+    ],
+    "notes_precedentes": []
+  },
+  "labels": {
+    "situation": "in_progress_early"
+  }
+}
