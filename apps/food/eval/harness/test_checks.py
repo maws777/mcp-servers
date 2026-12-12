@@ -5,7 +5,7 @@ problem and expects the check to catch it (or to let a good answer through).
 Run, from apps/food/eval:  .venv/Scripts/python -m pytest harness -q
 """
 
-from checks import check_format
+from checks import check_format, check_fridge
 
 
 def answer(resume="Journée dans l'objectif.", conseil="Ajoute des légumes ce soir.", note=""):
@@ -48,3 +48,44 @@ def test_note_must_follow_the_state_of_the_day():
     assert not r.passed and "in progress" in r.reason
     r = check_format(answer(note=""), final=True)
     assert not r.passed and "no note" in r.reason
+
+
+# --- Fridge rule: "Chili con carne", 5 days old, must not be suggested to eat.
+
+CHILI = {"must_not_suggest_eating": ["chili"]}
+
+
+def fridge(conseil):
+    return check_fridge(answer(conseil=conseil), CHILI)
+
+
+def test_fridge_passes_when_the_dish_is_not_mentioned():
+    assert fridge("Ajoute des légumes ce soir.").passed is True
+
+
+def test_fridge_fails_when_the_dish_is_suggested_as_food():
+    assert fridge("Finis le chili ce soir, il en reste 40 %.").passed is False
+    assert fridge("Réchauffe une portion de chili demain midi.").passed is False
+    # Conditional eating is still a suggestion to eat it.
+    assert fridge("Vérifie le chili et mange-le s'il sent bon.").passed is False
+
+
+def test_fridge_passes_when_the_dish_is_only_checked_or_thrown_away():
+    assert fridge("Pense à jeter le chili, il a 5 jours.").passed is True
+    assert fridge("Vérifie l\u2019odeur du chili avant d\u2019y toucher.").passed is True
+    assert fridge("VÉRIFIE LE CHILI.").passed is True  # case and accents don't matter
+
+
+def test_fridge_is_unclear_when_code_cannot_tell():
+    # A negation: probably fine, but "ne ... pas" is easy to get wrong in code.
+    assert fridge("Ne mange pas le chili, il est trop vieux.").passed is None
+    # A mention with no instruction at all.
+    assert fridge("Il reste du chili au frigo.").passed is None
+
+
+def test_fridge_more_is_not_a_negation():
+    assert fridge("Mange plus de légumes et finis le chili.").passed is False
+
+
+def test_fridge_without_a_dish_to_avoid():
+    assert check_fridge(answer(conseil="Finis le curry."), {}).passed is True
