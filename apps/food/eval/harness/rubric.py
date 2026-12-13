@@ -14,6 +14,10 @@ v2 (2026-12-13): the first 8 rules came from the prompt. Labeling the first
 10 answers showed what bothers the user most isn't there: harsh wording,
 useless tips, clumsy French. harsh_tone, bad_tip and language come from those
 notes (labels/notes-batch1.md), not from the prompt.
+
+v3 (2026-12-13): harsh_tone and bad_tip were narrower than the labels (judge
+recall 1/5 and 2/13 on test). Rewritten from the general principles in the
+notes, with invented examples: no test answer is quoted.
 """
 
 from dataclasses import dataclass
@@ -92,21 +96,33 @@ RUBRIC = (
     ),
     Rule(
         "harsh_tone",
-        "La réponse emploie-t-elle un vocabulaire dur, dramatique ou pessimiste que la journée "
-        "ne justifie pas (« en forte baisse », « en chute », « part très mal », « généreuse » pour un repas normal) ?",
+        "Un constat neutre et chiffré, ou une formulation tournée vers l'action (« ajoute des protéines »), "
+        "n'est pas une faute. Le ton est-il dur, accusateur, dramatique ou pessimiste, par exemple avec des mots forts "
+        "(« plombé », « exploser », « très mal », « forte baisse »), un reproche (« encore », « déjà » "
+        "pour pointer un excès), une insistance sur l'écart (« bien au-dessus », « largement »), ou le rappel "
+        "d'une mauvaise moyenne alors que la journée se passe bien ?",
         fault=("Les protéines sont en forte baisse : 70 g manquent à l'appel.",
-               "Ta journée n'est pas terminée mais elle part déjà très mal.",
-               "Salade César généreuse à midi. (650 kcal, un déjeuner normal)"),
+               "Le gâteau a plombé ta journée.",
+               "Tu es largement au-dessus, encore une fois.",
+               "Déjà 1300 kcal à 13h. (pour pointer l'excès)"),
         fine=("Protéines à 60 g sur 130 : il en manque 70.",
-              "Tu dépasses de 650 kcal, la pizza a beaucoup compté."),
+              "Tu es à 650 kcal au-dessus de l'objectif ; la pizza en représente la plus grande part.",
+              "Bonne base ce matin, il te reste 1400 kcal pour la journée."),
     ),
     Rule(
         "bad_tip",
-        "Le conseil est-il inapplicable ou absurde vu la journée : il suppose de remanger demain "
-        "un plat d'aujourd'hui, ou il pousse à manger léger alors qu'il reste beaucoup de calories avant l'objectif ?",
-        fault=("Demain, coupe la portion de pizza à la moitié. (la pizza était le dîner d'aujourd'hui)",
-               "Opte pour un dîner léger. (à 14h, il reste 860 kcal avant l'objectif)"),
-        fine=("Pour le dîner, vise une source de protéines maigres avec des légumes.",
+        "Un conseil précis, faisable et justifié par les chiffres du jour n'est pas une faute. "
+        "Le conseil est-il inutile, mal ciblé ou moralisateur vu la journée, c'est-à-dire : suppose-t-il "
+        "que l'utilisateur va remanger ou reboire demain ce qu'il a eu aujourd'hui ; vise un aliment ou un repas "
+        "absent de la journée ou déjà mangé ; pousse à manger léger, ou à remplacer un repas par un en-cas, alors "
+        "qu'il reste beaucoup de calories avant l'objectif ; fait la morale sur un choix personnel (alcool, sorties) ; "
+        "ou est-il générique et arbitraire, sans lien avec ce que la journée montre ?",
+        fault=("Demain, prends seulement une demi-part de lasagnes. (les lasagnes étaient le repas d'aujourd'hui)",
+               "Opte pour un dîner léger. (à 14h, il reste 860 kcal avant l'objectif)",
+               "Évite les sorties au restaurant cette semaine.",
+               "Mange moins de chocolat. (aucun chocolat dans la journée)",
+               "Bois plus d'eau. (rien dans la journée n'y fait penser)"),
+        fine=("Il te manque 40 g de protéines : un steak haché ou des lentilles au dîner.",
               "Demain, ajoute des protéines au petit-déjeuner : œufs ou fromage blanc."),
     ),
     Rule(

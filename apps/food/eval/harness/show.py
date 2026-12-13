@@ -1,7 +1,7 @@
 """Print a batch of the labeling sample as markdown: the day, then the answer.
 
 The model and why the answer was picked stay hidden (blind labeling).
-Usage: python harness/show.py 1   (batch 1 = s01..s10)
+Usage: python harness/show.py 1 [sample2.jsonl]   (batch 1 = first 10)
 """
 
 import json
@@ -41,5 +41,6 @@ def show(item):
 
 if __name__ == "__main__":
     batch = int(sys.argv[1])
-    items = [json.loads(l) for l in open(EVAL / "labels" / "sample.jsonl", encoding="utf-8")]
+    name = sys.argv[2] if len(sys.argv) > 2 else "sample.jsonl"
+    items = [json.loads(l) for l in open(EVAL / "labels" / name, encoding="utf-8")]
     print("\n\n".join(show(i) for i in items[(batch - 1) * 10: batch * 10]))

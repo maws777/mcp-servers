@@ -85,5 +85,30 @@ def main():
     print("  models  ", sorted({r.split('-', 1)[1][:18] for (r, _, _), _ in items}))
 
 
+def fresh(size: int, seed: int = 20261214):
+    """A new test set: random only, none of the answers already labeled.
+
+    Drawn after the rubric was tuned on the first sample, so the judge's score
+    here is the honest one. Random (no known/unclear picks): fault rates are
+    those of real answers.
+    """
+    rng = random.Random(seed)
+    done = {(i["run_id"], i["case"], i["run"]) for i in
+            (json.loads(l) for l in open(EVAL / "labels" / "sample.jsonl", encoding="utf-8"))}
+    pool = [a for r in RUNS for a in load(r) if (a["run_id"], a["case"], a["run"]) not in done]
+    picked = rng.sample(pool, size)
+    out = EVAL / "labels" / "sample2.jsonl"
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
+        for i, a in enumerate(picked, 1):
+            f.write(json.dumps({"id": f"t{i:02d}", "run_id": a["run_id"], "case": a["case"], "run": a["run"], "why": "random"}) + "\n")
+    print(f"{size} answers -> {out}")
+    print("  models", sorted({a["run_id"].split("-", 1)[1][:18] for a in picked}))
+    print("  cases ", len({a["case"] for a in picked}))
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if len(sys.argv) > 2 and sys.argv[1] == "--fresh":
+        fresh(int(sys.argv[2]))
+    else:
+        main()
