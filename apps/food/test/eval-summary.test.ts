@@ -11,7 +11,7 @@ import type { ModelResult } from "../src/summary/model";
 const byId = (id: string) => DAYS.find((d) => d.id === id)!;
 
 function answer(resume: string, conseil = "Ajoute des légumes au prochain repas.", note = ""): ModelResult {
-  return { output: { resume, conseil, note }, stop_reason: "tool_use", input_tokens: 2000, output_tokens: 200 };
+  return { model_id: "test", output: { resume, conseil, note }, stop_reason: "tool_use", input_tokens: 2000, output_tokens: 200 };
 }
 
 function failed(day: EvalDay, result: ModelResult): CheckId[] {
@@ -57,7 +57,7 @@ describe("runChecks", () => {
   });
 
   it("format: anything but a forced tool call fails everything", () => {
-    const r: ModelResult = { output: null, stop_reason: "end_turn", input_tokens: 1, output_tokens: 1 };
+    const r: ModelResult = { model_id: "test", output: null, stop_reason: "end_turn", input_tokens: 1, output_tokens: 1 };
     expect(failed(onTarget, r)).toEqual(applicable(onTarget));
   });
 

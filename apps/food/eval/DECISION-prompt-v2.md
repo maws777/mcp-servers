@@ -29,8 +29,9 @@ helped. That's accepted; a later run can ablate the ones that matter.
 
 ## How it's measured
 
-- Models: deepseek.v3.2 (production), eu.amazon.nova-2-lite-v1:0,
-  qwen.qwen3-235b-a22b-2507-v1:0. 17 cases x 5 runs each.
+- Models: deepseek.v3.2 (production until 2026-11-25), eu.amazon.nova-2-lite-v1:0,
+  qwen.qwen3-235b-a22b-2507-v1:0 (production since, landing-zone ADR 0017).
+  17 cases x 5 runs each.
 - Baseline: the v1 runs of 2026-12-12 for those three models (same cases,
   same settings, no temperature).
 - Code checks: format, fridge, numbers, injection, language (P15).

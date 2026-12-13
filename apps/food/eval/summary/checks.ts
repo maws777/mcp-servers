@@ -203,7 +203,8 @@ function checkNamesOvershoot(out: Output, day: EvalDay): CheckResult | null {
 // --- All of them -------------------------------------------------------------------
 
 /** Every check that applies to this day, for one model answer. */
-export function runChecks(result: ModelResult, day: EvalDay): CheckResult[] {
+// Which model answered doesn't change the checks: model_id is left out.
+export function runChecks(result: Omit<ModelResult, "model_id">, day: EvalDay): CheckResult[] {
   const final = day.ctx.stats.journee_terminee;
   const valid = result.stop_reason === "tool_use" ? validateOutput(result.output, final) : null;
   if (!valid) {
