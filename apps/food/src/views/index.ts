@@ -4,6 +4,7 @@
 
 import { WHOLE, ageInDays, describeRemaining, scale } from "../domain/batch";
 import { ZERO, addNutrition, type Nutrition } from "../domain/nutrition";
+import { kcalOnTarget, proteinReached } from "../domain/targets";
 import { daysBetween, today } from "../domain/time";
 import type { Batch } from "../store/batches";
 import { listEntries, type Entry } from "../store/entries";
@@ -89,8 +90,8 @@ export async function trends(sub: string, days: number, now = new Date()) {
   const t = profile.targets;
   const onTarget = t
     ? {
-        kcal_within_10pct: t.kcal ? logged.filter((d) => Math.abs(d.kcal - t.kcal!) <= 0.1 * t.kcal!).length : null,
-        protein_reached: t.protein_g ? logged.filter((d) => d.protein_g >= t.protein_g!).length : null,
+        kcal_within_10pct: t.kcal ? logged.filter((d) => kcalOnTarget(d.kcal, t.kcal!)).length : null,
+        protein_reached: t.protein_g ? logged.filter((d) => proteinReached(d.protein_g, t.protein_g!)).length : null,
       }
     : null;
 

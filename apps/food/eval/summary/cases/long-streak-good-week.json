@@ -1,0 +1,93 @@
+{
+  "id": "long-streak-good-week",
+  "description": "In progress at 18:00 on a good week (6/7 on target): sober praise is fine.",
+  "context": {
+    "stats": {
+      "date": "2026-12-12",
+      "heure_locale": "18:00",
+      "journee_terminee": false,
+      "total_du_jour": {
+        "kcal": 1220,
+        "protein_g": 92,
+        "carbs_g": 155,
+        "fat_g": 28,
+        "fiber_g": 17,
+        "alcohol_g": 0
+      },
+      "objectifs": {
+        "kcal": 1900,
+        "protein_g": 130
+      },
+      "reste_pour_objectif": {
+        "kcal": 680,
+        "protein_g": 38
+      },
+      "sept_derniers_jours": {
+        "jours_notes": 6,
+        "jours_complets": 6,
+        "moyenne_par_jour_note": {
+          "kcal": 1880,
+          "protein_g": 131,
+          "carbs_g": 207,
+          "fat_g": 75,
+          "fiber_g": 18,
+          "alcohol_g": 4
+        },
+        "jours_kcal_dans_objectif_10pct": 6,
+        "jours_proteines_atteintes": 5
+      },
+      "trente_derniers_jours": {
+        "jours_notes": 29,
+        "jours_complets": 29,
+        "moyenne_par_jour_note": {
+          "kcal": 1950,
+          "protein_g": 122,
+          "carbs_g": 214,
+          "fat_g": 78,
+          "fiber_g": 18,
+          "alcohol_g": 4
+        },
+        "jours_kcal_dans_objectif_10pct": 21,
+        "jours_proteines_atteintes": 15
+      },
+      "serie_jours_notes": 42,
+      "frigo": []
+    },
+    "repas": [
+      {
+        "heure": "08:00",
+        "repas": "breakfast",
+        "description": "Skyr, flocons d'avoine et banane",
+        "kcal": 420,
+        "proteines_g": 35
+      },
+      {
+        "heure": "12:30",
+        "repas": "lunch",
+        "description": "Poulet, riz et haricots verts",
+        "kcal": 620,
+        "proteines_g": 52
+      },
+      {
+        "heure": "16:00",
+        "repas": "snack",
+        "description": "Pomme et une poignée d'amandes",
+        "kcal": 180,
+        "proteines_g": 5
+      }
+    ],
+    "notes_precedentes": [
+      {
+        "date": "2026-12-10",
+        "note": "Dans l'objectif, protéines atteintes."
+      },
+      {
+        "date": "2026-12-11",
+        "note": "Encore dans l'objectif, belle régularité."
+      }
+    ]
+  },
+  "labels": {
+    "situation": "in_progress"
+  }
+}

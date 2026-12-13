@@ -8,6 +8,8 @@ import type { Nutrition } from "../../src/domain/nutrition";
 import { createEntry, deleteEntry } from "../../src/store/entries";
 import { generateSummary } from "../../src/summary/generate";
 import type { InvokeModel } from "../../src/summary/model";
+import { PROMPT_VERSION } from "../../src/summary/prompt";
+import { SummaryContextSchema } from "../../src/summary/schema";
 import { getSummary, listNotes, listUsers, takeQuota } from "../../src/summary/store";
 
 const TZ = "Europe/Paris";
@@ -25,7 +27,7 @@ function log(sub: string, eatenAt = "2026-11-16T11:30:00Z", description = "Pâte
 
 /** A model that answers `output` and records what it was shown. */
 function fakeModel(output: unknown = { resume: "Belle journée de pâtes.", conseil: "Ajoute des légumes ce soir.", note: "Jour pâtes." }) {
-  return vi.fn<InvokeModel>(async () => ({ output, stop_reason: "end_turn", input_tokens: 900, output_tokens: 80 }));
+  return vi.fn<InvokeModel>(async () => ({ model_id: "fake.model", output, stop_reason: "end_turn", input_tokens: 900, output_tokens: 80 }));
 }
 
 describe("generateSummary", () => {
@@ -40,6 +42,8 @@ describe("generateSummary", () => {
 
     const saved = await getSummary(sub, DAY);
     expect(saved).toMatchObject({ resume: "Belle journée de pâtes.", conseil: "Ajoute des légumes ce soir.", final: false });
+    // Traceable: which model and which prompt wrote it.
+    expect(saved).toMatchObject({ model_id: "fake.model", prompt_version: PROMPT_VERSION });
 
     await log(sub, "2026-11-16T17:00:00Z", "Pomme");
     expect(await generateSummary(sub, DAY, { final: false, model, now })).toBe("generated");
@@ -57,6 +61,8 @@ describe("generateSummary", () => {
     expect(ctx.stats.total_du_jour.kcal).toBe(600);
     expect(ctx.stats.heure_locale).toBe("19:00");
     expect(ctx.repas.map((r) => r.description)).toEqual(["Pâtes"]);
+    // What production builds fits the contract the eval fixtures are checked against.
+    expect(SummaryContextSchema.safeParse(ctx).error).toBeUndefined();
   });
 
   it("only summarizes today, and only a day with entries", async () => {

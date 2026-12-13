@@ -9,6 +9,10 @@ import type { Profile } from "../store/profile";
 import { localParts } from "../domain/time";
 import { batchView, startOf, summarizeDay, trends } from "../views";
 import { listNotes } from "./store";
+import type { SummaryContext } from "./schema";
+import { dayStatus } from "./status";
+
+export type { SummaryContext } from "./schema";
 
 /**
  * The state of a day a summary is built from: which entries (and their
@@ -44,7 +48,19 @@ function averages(t: Awaited<ReturnType<typeof trends>>) {
   };
 }
 
-export async function buildContext(sub: string, date: string, entries: Entry[], profile: Profile, final: boolean, now = new Date()) {
+/**
+ * Typed against SummaryContext, so a change here that the schema doesn't
+ * allow fails the typecheck. Not parsed at runtime: a schema mismatch would
+ * then cost a summary in production; the store tests parse it instead.
+ */
+export async function buildContext(
+  sub: string,
+  date: string,
+  entries: Entry[],
+  profile: Profile,
+  final: boolean,
+  now = new Date(),
+): Promise<SummaryContext> {
   const [week, month, batches, notes] = await Promise.all([
     trends(sub, 7, now),
     trends(sub, 30, now),
@@ -61,6 +77,7 @@ export async function buildContext(sub: string, date: string, entries: Entry[], 
       total_du_jour: day.totals,
       objectifs: day.targets,
       reste_pour_objectif: day.remaining_to_target,
+      statut: dayStatus(day.totals, day.targets, final),
       sept_derniers_jours: averages(week),
       trente_derniers_jours: averages(month),
       serie_jours_notes: week.logging_streak_days,
@@ -85,5 +102,3 @@ export async function buildContext(sub: string, date: string, entries: Entry[], 
     notes_precedentes: notes,
   };
 }
-
-export type SummaryContext = Awaited<ReturnType<typeof buildContext>>;

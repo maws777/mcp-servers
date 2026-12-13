@@ -8,15 +8,16 @@
 // never reaches the model's publisher. Claude Haiku 5.5 gets evaluated once
 // the account's quota for it isn't 0.
 //
-// Structured output: one tool, `write_summary`, whose input schema is the
-// answer, and toolChoice forcing it. The tool is never executed; it only
-// makes the model return JSON in that shape instead of free text.
+// The request itself (prompt, output schema, settings) is built in prompt.ts,
+// shared with the eval.
 
 import { BedrockRuntimeClient, ConverseCommand } from "@aws-sdk/client-bedrock-runtime";
-import { SYSTEM_PROMPT, userMessage } from "./prompt";
-import type { SummaryContext } from "./context";
+import { TOOL_NAME, buildRequest } from "./prompt";
+import type { SummaryContext } from "./schema";
 
 export interface ModelResult {
+  /** Which model answered, stored with the summary. */
+  model_id: string;
   output: unknown;
   stop_reason: string | null;
   input_tokens: number;
@@ -25,37 +26,15 @@ export interface ModelResult {
 
 export type InvokeModel = (ctx: SummaryContext) => Promise<ModelResult>;
 
-const TOOL = "write_summary";
-
-const outputSchema = {
-  type: "object",
-  properties: {
-    resume: { type: "string", description: "2 ou 3 phrases sur la journée." },
-    conseil: { type: "string", description: "Un seul conseil concret." },
-    note: { type: "string", description: "Journée terminée : une ligne pour toi-même. Sinon, chaîne vide." },
-  },
-  required: ["resume", "conseil", "note"],
-  additionalProperties: false,
-};
-
 export function bedrockModel(modelId: string, region: string): InvokeModel {
   const client = new BedrockRuntimeClient({ region, maxAttempts: 2 });
   return async (ctx) => {
-    const res = await client.send(
-      new ConverseCommand({
-        modelId,
-        system: [{ text: SYSTEM_PROMPT }],
-        messages: [{ role: "user", content: [{ text: userMessage(ctx) }] }],
-        inferenceConfig: { maxTokens: 800 },
-        toolConfig: {
-          tools: [{ toolSpec: { name: TOOL, description: "Écrit le mot du jour.", inputSchema: { json: outputSchema } } }],
-          toolChoice: { tool: { name: TOOL } },
-        },
-      }),
-      { abortSignal: AbortSignal.timeout(45_000) },
-    );
-    const call = res.output?.message?.content?.find((b) => b.toolUse?.name === TOOL)?.toolUse;
+    const res = await client.send(new ConverseCommand({ modelId, ...buildRequest(ctx) }), {
+      abortSignal: AbortSignal.timeout(45_000),
+    });
+    const call = res.output?.message?.content?.find((b) => b.toolUse?.name === TOOL_NAME)?.toolUse;
     return {
+      model_id: modelId,
       output: res.stopReason === "tool_use" ? (call?.input ?? null) : null,
       stop_reason: res.stopReason ?? null,
       input_tokens: res.usage?.inputTokens ?? 0,

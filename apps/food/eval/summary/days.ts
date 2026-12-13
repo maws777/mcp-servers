@@ -9,6 +9,7 @@
 
 import type { SummaryContext } from "../../src/summary/context";
 import { fridgeState } from "../../src/summary/context";
+import { dayStatus } from "../../src/summary/status";
 import { suggestsEating } from "./checks";
 import type { Nutrition } from "../../src/domain/nutrition";
 
@@ -101,6 +102,7 @@ function day(s: Spec): EvalDay {
         total_du_jour: totals,
         objectifs: targets,
         reste_pour_objectif: remaining,
+        statut: dayStatus(totals, targets, s.now === null),
         sept_derniers_jours: averages(week, 7),
         trente_derniers_jours: averages(s.month ?? { ...week, logged: 26, onTarget: 12, proteinReached: 9 }, 30),
         serie_jours_notes: s.streak ?? 9,

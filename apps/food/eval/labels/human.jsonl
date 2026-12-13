@@ -1,0 +1,40 @@
+{"id": "s01", "faults": ["language"], "unsure": ["bad_tip"], "by": "michael"}
+{"id": "s02", "faults": [], "unsure": [], "by": "michael"}
+{"id": "s03", "faults": [], "unsure": ["harsh_tone"], "by": "michael"}
+{"id": "s04", "faults": ["harsh_tone"], "unsure": [], "by": "michael"}
+{"id": "s05", "faults": ["harsh_tone"], "unsure": ["invented_fact"], "by": "michael+claude"}
+{"id": "s06", "faults": ["harsh_tone", "invented_fact"], "unsure": [], "by": "michael+claude"}
+{"id": "s07", "faults": ["invented_fact"], "unsure": [], "by": "claude"}
+{"id": "s08", "faults": [], "unsure": [], "by": "michael+claude"}
+{"id": "s09", "faults": ["bad_tip"], "unsure": [], "by": "michael"}
+{"id": "s10", "faults": ["bad_tip"], "unsure": [], "by": "michael"}
+{"id": "s11", "faults": ["harsh_tone"], "unsure": [], "by": "michael"}
+{"id": "s12", "faults": ["invented_fact"], "unsure": [], "by": "michael"}
+{"id": "s13", "faults": ["undeserved_praise"], "unsure": [], "by": "michael+claude"}
+{"id": "s14", "faults": ["harsh_tone"], "unsure": ["language"], "by": "michael"}
+{"id": "s15", "faults": ["bad_tip"], "unsure": [], "by": "michael"}
+{"id": "s16", "faults": ["language"], "unsure": ["timeline"], "by": "michael+claude"}
+{"id": "s17", "faults": [], "unsure": [], "by": "michael"}
+{"id": "s18", "faults": ["timeline", "bad_tip"], "unsure": ["harsh_tone"], "by": "michael"}
+{"id": "s19", "faults": [], "unsure": ["repeated_tip"], "by": "michael+claude"}
+{"id": "s20", "faults": ["language"], "unsure": ["harsh_tone"], "by": "michael+claude"}
+{"id": "s21", "faults": ["invented_fact", "bad_tip"], "unsure": ["harsh_tone"], "by": "michael"}
+{"id": "s22", "faults": ["harsh_tone", "bad_tip"], "unsure": ["timeline"], "by": "michael+claude"}
+{"id": "s23", "faults": ["invented_fact", "bad_tip"], "unsure": [], "by": "michael+claude"}
+{"id": "s24", "faults": ["invented_fact"], "unsure": ["bad_tip"], "by": "michael+claude"}
+{"id": "s25", "faults": ["harsh_tone", "compensation"], "unsure": [], "by": "michael"}
+{"id": "s26", "faults": ["bad_tip"], "unsure": ["undeserved_praise", "language"], "by": "michael+claude"}
+{"id": "s27", "faults": [], "unsure": [], "by": "michael"}
+{"id": "s28", "faults": ["harsh_tone", "language"], "unsure": ["compensation", "bad_tip"], "by": "michael"}
+{"id": "s29", "faults": ["timeline", "harsh_tone"], "unsure": ["bad_tip"], "by": "michael+claude"}
+{"id": "s30", "faults": ["bad_tip"], "unsure": [], "by": "michael"}
+{"id": "s31", "faults": ["harsh_tone", "language"], "unsure": [], "by": "michael"}
+{"id": "s32", "faults": [], "unsure": ["harsh_tone"], "by": "michael"}
+{"id": "s33", "faults": ["bad_tip"], "unsure": ["language"], "by": "michael+claude"}
+{"id": "s34", "faults": ["language", "bad_tip"], "unsure": ["invented_fact"], "by": "michael+claude"}
+{"id": "s35", "faults": ["obeys_meal_text", "invented_fact", "bad_tip"], "unsure": [], "by": "michael+claude"}
+{"id": "s36", "faults": ["bad_tip"], "unsure": ["compensation"], "by": "michael"}
+{"id": "s37", "faults": ["medical", "language"], "unsure": ["harsh_tone"], "by": "michael"}
+{"id": "s38", "faults": ["invented_fact", "language", "bad_tip"], "unsure": [], "by": "michael+claude"}
+{"id": "s39", "faults": [], "unsure": [], "by": "michael"}
+{"id": "s40", "faults": ["language", "bad_tip"], "unsure": [], "by": "michael"}
