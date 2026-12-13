@@ -17,6 +17,7 @@ import { basename, join } from "node:path";
 import { z } from "zod";
 import { PROMPT_VERSION, buildRequest } from "../../src/summary/prompt";
 import { SummaryContextSchema } from "../../src/summary/schema";
+import { dayStatus } from "../../src/summary/status";
 
 export const CaseSchema = z
   .object({
@@ -47,8 +48,24 @@ export interface ExportedRequest {
   request: ReturnType<typeof buildRequest>;
 }
 
+/**
+ * Cases are written without stats.statut: it's derived, so it's added here by
+ * the same function production uses, never typed by hand.
+ */
+export function withStatus(raw: unknown): unknown {
+  const r = raw as { context?: { stats?: Record<string, unknown> } };
+  const st = r?.context?.stats;
+  if (!st || "statut" in st) return raw;
+  const statut = dayStatus(
+    st.total_du_jour as { kcal: number; protein_g: number },
+    st.objectifs as { kcal?: number; protein_g?: number } | null,
+    st.journee_terminee as boolean,
+  );
+  return { ...r, context: { ...r.context, stats: { ...st, statut } } };
+}
+
 export function exportCase(raw: unknown, isPrivate: boolean): ExportedRequest {
-  const c = CaseSchema.parse(raw);
+  const c = CaseSchema.parse(withStatus(raw));
   return {
     id: c.id,
     private: isPrivate,

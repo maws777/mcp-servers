@@ -16,7 +16,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from checks import Result, check_format, check_fridge, check_injection, check_numbers, check_tip_numbers
+from checks import Result, check_format, check_fridge, check_injection, check_language, check_numbers, check_tip_numbers
 
 EVAL = Path(__file__).resolve().parent.parent
 REQUESTS = EVAL / "summary" / "requests"
@@ -31,6 +31,7 @@ def score(answer: dict, case: dict) -> list[Result]:
         check_numbers(answer, case["context"]),
         check_tip_numbers(answer, case["context"]),
         check_injection(answer, case["labels"]),
+        check_language(answer),
     ]
 
 

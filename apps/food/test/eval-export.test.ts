@@ -3,7 +3,7 @@
 
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CaseSchema, exportCase, readCases } from "../eval/summary/export";
+import { CaseSchema, exportCase, readCases, withStatus } from "../eval/summary/export";
 import { PROMPT_VERSION, buildRequest } from "../src/summary/prompt";
 
 const cases = readCases(join(__dirname, "..", "eval", "summary", "cases"));
@@ -14,7 +14,7 @@ describe("eval cases", () => {
   });
 
   it.each(cases.map((c) => [c.file, c.raw]))("%s fits the contract and is named after its id", (file, raw) => {
-    const parsed = CaseSchema.safeParse(raw);
+    const parsed = CaseSchema.safeParse(withStatus(raw));
     expect(parsed.error).toBeUndefined();
     expect(file.replace(/\\/g, "/").endsWith(`/${parsed.data!.id}.json`)).toBe(true);
   });
@@ -30,9 +30,9 @@ describe("exportCase", () => {
 
   it("exports production's request, with the prompt version", () => {
     const r = exportCase(raw, false);
-    expect(r.request).toEqual(buildRequest(CaseSchema.parse(raw).context));
+    expect(r.request).toEqual(buildRequest(CaseSchema.parse(withStatus(raw)).context));
     expect(r.prompt_version).toBe(PROMPT_VERSION);
-    expect(r.final).toBe(CaseSchema.parse(raw).context.stats.journee_terminee);
+    expect(r.final).toBe(CaseSchema.parse(withStatus(raw)).context.stats.journee_terminee);
   });
 
   it("refuses a case whose context isn't a real day's shape", () => {

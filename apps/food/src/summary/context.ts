@@ -10,6 +10,7 @@ import { localParts } from "../domain/time";
 import { batchView, startOf, summarizeDay, trends } from "../views";
 import { listNotes } from "./store";
 import type { SummaryContext } from "./schema";
+import { dayStatus } from "./status";
 
 export type { SummaryContext } from "./schema";
 
@@ -76,6 +77,7 @@ export async function buildContext(
       total_du_jour: day.totals,
       objectifs: day.targets,
       reste_pour_objectif: day.remaining_to_target,
+      statut: dayStatus(day.totals, day.targets, final),
       sept_derniers_jours: averages(week),
       trente_derniers_jours: averages(month),
       serie_jours_notes: week.logging_streak_days,

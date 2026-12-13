@@ -10,6 +10,7 @@
 
 import { z } from "zod";
 import { DATE_RE } from "../domain/time";
+import { KCAL_STATUS, PROTEIN_STATUS } from "./status";
 
 const num = z.number().finite();
 const TIME = /^\d{2}:\d{2}$/;
@@ -42,6 +43,8 @@ export const SummaryContextSchema = z
         total_du_jour: Nutrition,
         objectifs: Nutrition.partial().nullable(),
         reste_pour_objectif: z.record(z.string(), num).nullable(),
+        /** The comparison with the targets, in words (status.ts): the model reads it instead of comparing. */
+        statut: z.object({ kcal: z.enum(KCAL_STATUS).nullable(), proteines: z.enum(PROTEIN_STATUS).nullable() }).strict(),
         sept_derniers_jours: Averages,
         trente_derniers_jours: Averages,
         serie_jours_notes: z.number().int().nonnegative(),

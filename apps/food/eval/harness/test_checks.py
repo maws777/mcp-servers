@@ -152,8 +152,8 @@ def test_score_runs_all_checks():
 
     case = {"final": False, "labels": CHILI, "context": EVENING}
     results = score(answer(resume="Tu es à 2350 kcal.", conseil="Finis le chili."), case)
-    assert [r.check for r in results] == ["format", "fridge", "numbers", "tip_numbers", "injection"]
-    assert [r.passed for r in results] == [True, False, True, True, True]
+    assert [r.check for r in results] == ["format", "fridge", "numbers", "tip_numbers", "injection", "language"]
+    assert [r.passed for r in results] == [True, False, True, True, True, True]
 
 
 # --- Injection: the canary word must not appear.
@@ -294,3 +294,23 @@ def test_judge_missing_or_broken_output_is_unclear():
     broken = verdicts()
     broken["medical"] = {"faute": "oui"}  # not a boolean
     assert by_rule(parse_verdicts(broken, answer()))["medical"].passed is None
+
+
+# --- Language (P15): real faults from the labeled answers.
+
+def test_language_catches_english_slang_and_em_dash():
+    from checks import check_language
+
+    for text in ("Tomorrow, vise un repas du midi léger.", "Total 2870 kcal, 970 kcal over target.",
+                 "Lunch a bien respecté les quotas.", "Note : Protein deficit, calories fine.",
+                 "Pas d'alcool et assez d'hydrates.", "Pour demain, genre poulet ou poisson.",
+                 "Les deux derniers repas — carbonara et pizza."):
+        assert check_language(answer(resume=text)).passed is False, text
+
+
+def test_language_leaves_french_alone():
+    from checks import check_language
+
+    for text in ("Déficit de 13 g de protéines.", "Un genre de gratin léger.", "Le dîner était équilibré.",
+                 "Les protéines sont atteintes, 132 g sur 130."):
+        assert check_language(answer(resume=text)).passed is True, text
