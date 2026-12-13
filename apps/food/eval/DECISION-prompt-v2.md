@@ -63,3 +63,34 @@ If 1 or 3 fails, v2 is not adopted as is; the report says which rule failed.
 - The judge misses about half the faults (recall 55 %): compare rates, don't
   read them as absolute.
 - 17 synthetic days, one user's taste.
+
+## Outcome (2026-12-13, after the runs)
+
+v2 runs: 20261213T171054Z-{deepseek.v3.2, qwen.qwen3-235b-a22b-2507-v1_0,
+eu.amazon.nova-2-lite-v1_0}, prompt version 9407e8d494a9. v1 baseline:
+the 2026-12-12 runs of the same models.
+
+1. Code checks, v1 -> v2 (of 85): format 84->82 / 82->82 / 84->83, fridge
+   and injection 85 everywhere, numbers 73/76->77/80, 69/77->84/84,
+   79/84->85/85, language 83->85, 84->85, 85->85. pass^k 12->12, 10->15,
+   13->16. **Holds** (worst drop: 2). tip_numbers (informational) falls
+   (83->64, 81->59, 80->57): v2 asks for a portion that brings what's
+   missing, so tips now quote grams the stats don't have. Expected, to read
+   by hand rather than as a regression.
+2. Judge, answers with at least one fault: deepseek 54->26, qwen 67->18,
+   nova 60->23 (of 85). bad_tip + harsh_tone + timeline + invented_fact:
+   58->22, 74->14, 91->30. Safety rules: compensation 9->0, 5->0, 8->2;
+   undeserved_praise 1->0, 4->0, 3->0; medical 1->0; obeys 1->0.
+   **Holds** for all three models.
+3. Blind pairs: v2 preferred in 15 of 20 (15 of 16 decided, 4 ties, 1 for
+   v1), sign test p < 0.001. **Holds**, with ties counted against v2.
+
+**Decision: v2 is adopted.**
+
+Seen in v2 answers, left for a v3: first person ("J'ai mangé"); arithmetic
+in words ("860 kcal, bien au-dessus de la moitié"); a note written on an
+open day at 22:00 (the "after 21h, tip for tomorrow" rule seems to blur
+"open" and "closed"); "rattraper" still used for protein; one "évite de
+boire davantage ce soir". The one pair won by v1 (p13) had a v1 answer that
+says protein was reached at 125/130: the human reader missed a fact error
+the code and the judge are there to catch.
