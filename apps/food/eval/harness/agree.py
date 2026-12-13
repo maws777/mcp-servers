@@ -1,6 +1,6 @@
 """How far the judge agrees with my labels, rule by rule. Free: no model call.
 
-Usage: python harness/agree.py claude-haiku-5-5 [--show]
+Usage: python harness/agree.py claude-haiku-5-5 [--show] [--fresh: sample2 + human2]
 
 Split: DEV = answers that shaped the rubric (batch 1, and the ones quoted as
 examples in rubric.py). The judge has seen them, so its score there is
@@ -31,9 +31,9 @@ def wilson(k, n, z=1.96):
     return (c - h, c + h)
 
 
-def load(model):
-    items = {json.loads(l)["id"]: json.loads(l) for l in open(EVAL / "labels" / "sample.jsonl", encoding="utf-8")}
-    human = {json.loads(l)["id"]: json.loads(l) for l in open(EVAL / "labels" / "human.jsonl", encoding="utf-8")}
+def load(model, sample="sample.jsonl", labels="human.jsonl"):
+    items = {json.loads(l)["id"]: json.loads(l) for l in open(EVAL / "labels" / sample, encoding="utf-8")}
+    human = {json.loads(l)["id"]: json.loads(l) for l in open(EVAL / "labels" / labels, encoding="utf-8")}
     judged = {}
     for l in open(EVAL / "labels" / f"judge-{model}.jsonl", encoding="utf-8"):
         r = json.loads(l)
@@ -43,10 +43,15 @@ def load(model):
 
 
 def main():
-    model, show = sys.argv[1], "--show" in sys.argv
-    items, human, judged = load(model)
+    model, show, fresh = sys.argv[1], "--show" in sys.argv, "--fresh" in sys.argv
+    if fresh:  # sample2: drawn after tuning, all of it is test
+        items, human, judged = load(model, "sample2.jsonl", "human2.jsonl")
+        splits = (("FRESH TEST", sorted(items)),)
+    else:
+        items, human, judged = load(model)
+        splits = (("TEST", sorted(set(items) - DEV)), ("DEV", sorted(DEV)))
 
-    for split, ids in (("TEST", sorted(set(items) - DEV)), ("DEV", sorted(DEV))):
+    for split, ids in splits:
         print(f"\n== {split}: {len(ids)} answers, pass 1 ==")
         print(f"{'rule':18} {'both':>4} {'missed':>6} {'extra':>5} {'agree':>9} {'?judge':>6}")
         tot = {"tp": 0, "fn": 0, "fp": 0, "tn": 0}
@@ -78,7 +83,7 @@ def main():
         lo, hi = wilson(tot["tp"], tot["tp"] + tot["fp"])
         print(f"judge faults that are real (precision): {tot['tp']}/{tot['tp'] + tot['fp']}  95% [{lo:.0%}, {hi:.0%}]")
         print(f"agreement on all (answer, rule) pairs: {tot['tp'] + tot['tn']}/{n}")
-        if show and split == "TEST":
+        if show and "TEST" in split:
             print("\nDisagreements:")
             for d in diffs:
                 print(f"  {d[0]} {d[1]:18} {d[2]}")

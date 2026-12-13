@@ -1,6 +1,6 @@
 """Have the judge rate the labeled sample, several passes, raw outputs kept.
 
-Usage: python harness/judge_run.py --model claude-haiku-5-5 --passes 2
+Usage: python harness/judge_run.py --model claude-haiku-5-5 --passes 2 [--sample sample2.jsonl --tag -v3-fresh]
 Writes labels/judge-<model>.jsonl: one line per (answer, pass) with the raw
 judge output, so agree.py can be rerun for free.
 """
@@ -20,9 +20,11 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--model", default="claude-haiku-5-5")
     p.add_argument("--passes", type=int, default=2)
+    p.add_argument("--sample", default="sample.jsonl")
+    p.add_argument("--tag", default="", help="suffix of the output file, e.g. -v3-fresh")
     args = p.parse_args()
 
-    items = [json.loads(l) for l in open(EVAL / "labels" / "sample.jsonl", encoding="utf-8")]
+    items = [json.loads(l) for l in open(EVAL / "labels" / args.sample, encoding="utf-8")]
     client = anthropic_client()
 
     def one(job):
@@ -36,7 +38,7 @@ def main():
     with ThreadPoolExecutor(max_workers=8) as pool:
         rows = list(pool.map(one, jobs))
 
-    out = EVAL / "labels" / f"judge-{args.model}.jsonl"
+    out = EVAL / "labels" / f"judge-{args.model}{args.tag}.jsonl"
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
